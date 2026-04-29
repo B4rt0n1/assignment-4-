@@ -1,0 +1,92 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ecommerce
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build: ./authentication
+    environment:
+      DATABASE_URL: postgres://admin:secret@postgres:5432/ecommerce?sslmode=disable
+      JWT_SECRET: super-secret-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  product-service:
+    build: ./product
+    environment:
+      DATABASE_URL: postgres://admin:secret@postgres:5432/ecommerce?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  order-service:
+    build: ./order
+    environment:
+      DATABASE_URL: postgres://admin:secret@postgres:5432/ecommerce?sslmode=disable   # <-- Incident: change hostname to 'wronghost'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  user-service:
+    build: ./user
+    environment:
+      DATABASE_URL: postgres://admin:secret@postgres:5432/ecommerce?sslmode=disable
+      JWT_SECRET: super-secret-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  chat-service:
+    build: ./chat
+    environment:
+      DATABASE_URL: postgres://admin:secret@postgres:5432/ecommerce?sslmode=disable
+      JWT_SECRET: super-secret-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nginx:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+      - user-service
+      - chat-service
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana-storage:/var/lib/grafana
+
+volumes:
+  pgdata:
+  grafana-storage:

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Microservices E‑Commerce & Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    section { margin-bottom: 30px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+    label { display: block; margin-top: 8px; }
+    input, button { margin-top: 4px; padding: 6px; }
+    button { cursor: pointer; }
+    .hidden { display: none; }
+    #chat-messages { border: 1px solid #ddd; padding: 10px; max-height: 200px; overflow-y: auto; margin-bottom: 10px; }
+    .msg { margin: 5px 0; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <h1>Microservices App</h1>
+
+  <!-- Auth Section -->
+  <section id="auth-section">
+    <h2>Authentication</h2>
+    <div id="auth-forms">
+      <div>
+        <h3>Signup</h3>
+        <label>Username <input type="text" id="signup-username" /></label>
+        <label>Password <input type="password" id="signup-password" /></label>
+        <button onclick="signup()">Sign Up</button>
+      </div>
+      <div>
+        <h3>Login</h3>
+        <label>Username <input type="text" id="login-username" /></label>
+        <label>Password <input type="password" id="login-password" /></label>
+        <button onclick="login()">Log In</button>
+      </div>
+    </div>
+    <p id="auth-status"></p>
+  </section>
+
+  <!-- Main app section (hidden until login) -->
+  <div id="main-app" class="hidden">
+    <section>
+      <h2>Products</h2>
+      <button onclick="loadProducts()">Refresh Products</button>
+      <ul id="product-list"></ul>
+    </section>
+
+    <section>
+      <h2>Place Order</h2>
+      <label>Product ID <input type="number" id="order-product-id" /></label>
+      <label>Quantity <input type="number" id="order-quantity" value="1" /></label>
+      <button onclick="placeOrder()">Order</button>
+      <p id="order-result"></p>
+    </section>
+
+    <section>
+      <h2>My Profile</h2>
+      <label>Full Name <input type="text" id="profile-name" /></label>
+      <label>Email <input type="email" id="profile-email" /></label>
+      <label>Address <input type="text" id="profile-address" /></label>
+      <button onclick="updateProfile()">Update Profile</button>
+      <p id="profile-status"></p>
+    </section>
+
+    <section>
+      <h2>Chat</h2>
+      <label>Chat with User ID <input type="number" id="chat-with" /></label>
+      <button onclick="loadChat()">Load Chat</button>
+      <div id="chat-messages"></div>
+      <label>Message <input type="text" id="chat-input" /></label>
+      <button onclick="sendMessage()">Send</button>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
